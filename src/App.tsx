@@ -28,7 +28,6 @@ const App = () => (
                 <SidebarTrigger className="mr-4">
                   <Menu className="h-5 w-5" />
                 </SidebarTrigger>
-                <h2 className="text-lg font-semibold text-foreground">Content Creator Dashboard</h2>
               </header>
               <main className="flex-1">
                 <Routes>

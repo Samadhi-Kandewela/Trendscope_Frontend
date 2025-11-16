@@ -75,7 +75,7 @@ export default function Dashboard() {
                 <Button
                   variant="outline"
                   className={cn(
-                    "w-full justify-start text-left font-normal glass border-border",
+                    "w-full justify-start text-left font-normal glass border border-border/40",
                     !startDate && "text-muted-foreground"
                   )}
                 >
@@ -103,7 +103,7 @@ export default function Dashboard() {
                 <Button
                   variant="outline"
                   className={cn(
-                    "w-full justify-start text-left font-normal glass border-border",
+                    "w-full justify-start text-left font-normal glass border border-border/40",
                     !endDate && "text-muted-foreground"
                   )}
                 >
@@ -127,7 +127,7 @@ export default function Dashboard() {
           <div className="space-y-2">
             <label className="text-sm font-medium text-muted-foreground">Region</label>
             <Select value={region} onValueChange={setRegion}>
-              <SelectTrigger className="w-full glass border-border">
+              <SelectTrigger className="w-full glass border border-border/40">
                 <SelectValue placeholder="Select region" />
               </SelectTrigger>
               <SelectContent className="glass border-border">
@@ -156,7 +156,7 @@ export default function Dashboard() {
           <h2 className="text-3xl font-bold text-foreground">Current Trending Videos</h2>
           <div className="w-48">
             <Select value={trendRegion} onValueChange={setTrendRegion}>
-              <SelectTrigger className="glass border-border">
+              <SelectTrigger className="glass border border-border/40">
                 <SelectValue placeholder="Region" />
               </SelectTrigger>
               <SelectContent className="glass border-border">
