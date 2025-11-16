@@ -104,7 +104,7 @@ export default function Explorer() {
                 placeholder="AI tools 2026"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 glass border-border"
+                className="pl-10 glass border border-border/40"
               />
             </div>
 
@@ -116,7 +116,7 @@ export default function Explorer() {
             <div className="space-y-2">
               <label className="text-sm font-medium text-muted-foreground">Region</label>
               <Select value={region} onValueChange={setRegion}>
-                <SelectTrigger className="glass border-border">
+                <SelectTrigger className="glass border border-border/40">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="glass-dropdown">
