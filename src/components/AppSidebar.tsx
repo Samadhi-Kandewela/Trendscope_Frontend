@@ -1,5 +1,7 @@
-import { LayoutDashboard, BarChart3, Compass, Settings } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
+import logoSmall from "@/img/logo-small.png";
+import logo from "@/img/trendscope-logo.png";
+import { BarChart3, Compass, LayoutDashboard, Settings } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
 import {
@@ -7,11 +9,10 @@ import {
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
-  SidebarGroupLabel,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
+  useSidebar
 } from "@/components/ui/sidebar";
 
 const items = [
@@ -32,14 +33,11 @@ export function AppSidebar() {
   return (
     <Sidebar className={open ? "w-64" : "w-16"} collapsible="icon">
       <SidebarContent className="pt-8">
-        <div className="px-4 mb-8">
-          <h1 className={`font-bold text-2xl bg-gradient-primary bg-clip-text text-transparent ${!open && "hidden"}`}>
-            TrendScope
-          </h1>
-          {!open && (
-            <div className="w-10 h-10 rounded-lg bg-gradient-primary flex items-center justify-center">
-              <span className="text-sidebar-primary-foreground font-bold text-xl">T</span>
-            </div>
+        <div className="px-1 mb-6 flex items-center justify-center">
+          {open ? (
+            <img src={logo} alt="TrendScope" className="h-42 object-contain" />
+          ) : (
+            <img src={logoSmall} alt="TrendScope" className="h-10 w-10 object-contain" />
           )}
         </div>
 

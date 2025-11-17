@@ -1,17 +1,17 @@
-import { Toaster } from "@/components/ui/toaster";
+import { AppSidebar } from "@/components/AppSidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/AppSidebar";
 import { Menu } from "lucide-react";
-import Landing from "./pages/Landing";
-import Dashboard from "./pages/Dashboard";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import Analytics from "./pages/Analytics";
+import Dashboard from "./pages/Dashboard";
 import Explorer from "./pages/Explorer";
-import Settings from "./pages/Settings";
+import Landing from "./pages/Landing";
 import NotFound from "./pages/NotFound";
+import Settings from "./pages/Settings";
 
 const queryClient = new QueryClient();
 
@@ -27,15 +27,15 @@ const App = () => (
             path="/*"
             element={
               <SidebarProvider>
-                <div className="min-h-screen flex w-full">
+                <div className="min-h-screen flex w-full overflow-hidden">
                   <AppSidebar />
-                  <div className="flex-1 flex flex-col">
-                    <header className="h-16 border-b border-border glass flex items-center px-4 sticky top-0 z-10">
+                  <div className="flex-1 flex flex-col h-screen overflow-y-auto">
+                    <header className="h-16 border-b border-border glass flex items-center px-4 sticky top-0 z-20 flex-shrink-0">
                       <SidebarTrigger className="mr-4">
                         <Menu className="h-5 w-5" />
                       </SidebarTrigger>
                     </header>
-                    <main className="flex-1">
+                    <main className="flex-1 overflow-y-auto overflow-x-hidden pt-0">
                       <Routes>
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/analytics" element={<Analytics />} />
