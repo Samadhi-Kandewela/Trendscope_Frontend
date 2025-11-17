@@ -29,13 +29,13 @@ const App = () => (
               <SidebarProvider>
                 <div className="min-h-screen flex w-full overflow-hidden">
                   <AppSidebar />
-                  <div className="flex-1 flex flex-col overflow-hidden">
-                    <header className="h-16 border-b border-border glass flex items-center px-4 sticky top-0 z-10 flex-shrink-0">
+                  <div className="flex-1 flex flex-col h-screen overflow-y-auto">
+                    <header className="h-16 border-b border-border glass flex items-center px-4 sticky top-0 z-20 flex-shrink-0">
                       <SidebarTrigger className="mr-4">
                         <Menu className="h-5 w-5" />
                       </SidebarTrigger>
                     </header>
-                    <main className="flex-1 overflow-y-auto overflow-x-hidden">
+                    <main className="flex-1 overflow-y-auto overflow-x-hidden pt-0">
                       <Routes>
                         <Route path="/dashboard" element={<Dashboard />} />
                         <Route path="/analytics" element={<Analytics />} />
