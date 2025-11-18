@@ -1,27 +1,65 @@
+// src/pages/SignIn.tsx
 import { Lock, LogIn, Mail } from "lucide-react";
 import { FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:5000";
+
+type LoginResponse = {
+  token: string;
+  user: {
+    id: number;
+    full_name: string;
+    email: string;
+    created_at: string;
+  };
+};
 
 export default function SignIn() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { login } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  // Optional: redirect to previous page if ProtectedRoute redirected here
+  const from = (location.state as any)?.from?.pathname || "/dashboard";
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
-    // TODO: call your real auth API here
-    setTimeout(() => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const msg = body?.error || "Invalid email or password.";
+        throw new Error(msg);
+      }
+
+      const data: LoginResponse = await res.json();
+      login(data.token, data.user);
+
+      navigate(from, { replace: true });
+    } catch (err: any) {
+      console.error("Login failed:", err);
+      window.alert(err.message || "Failed to sign in. Please try again.");
+    } finally {
       setLoading(false);
-      // After successful login, redirect to dashboard
-      navigate("/dashboard");
-    }, 800);
+    }
   };
 
   return (
@@ -93,7 +131,6 @@ export default function SignIn() {
             <button
               type="button"
               className="text-primary hover:underline"
-              // TODO: hook up forgot password flow
             >
               Forgot password?
             </button>

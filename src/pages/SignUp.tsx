@@ -1,3 +1,4 @@
+// src/pages/SignUp.tsx
 import { Lock, Mail, User, UserPlus } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -5,31 +6,68 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/useAuth";
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:5000";
+
+type SignupResponse = {
+  token: string;
+  user: {
+    id: number;
+    full_name: string;
+    email: string;
+    created_at: string;
+  };
+};
 
 export default function SignUp() {
   const navigate = useNavigate();
+  const { login } = useAuth();
+
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
     if (password !== confirm) {
-      // Simple client-side check
-      alert("Passwords do not match");
+      window.alert("Passwords do not match");
       return;
     }
 
     setLoading(true);
 
-    // TODO: call your real sign-up API here
-    setTimeout(() => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/signup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          full_name: fullName,
+          email,
+          password,
+        }),
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const msg = body?.error || "Failed to create account.";
+        throw new Error(msg);
+      }
+
+      const data: SignupResponse = await res.json();
+      login(data.token, data.user);
+
+      navigate("/dashboard", { replace: true });
+    } catch (err: any) {
+      console.error("Sign up failed:", err);
+      window.alert(err.message || "Failed to sign up. Please try again.");
+    } finally {
       setLoading(false);
-      // After successful signup, send to dashboard or sign-in
-      navigate("/dashboard");
-    }, 800);
+    }
   };
 
   return (
@@ -64,7 +102,7 @@ export default function SignUp() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Jone Doe"
+                placeholder="John Doe"
                 className="pl-9 glass border border-border/40"
               />
             </div>
