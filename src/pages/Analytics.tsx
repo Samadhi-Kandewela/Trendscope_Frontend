@@ -1,9 +1,8 @@
 // src/pages/Analytics.tsx
 import {
-  BarChart3,
   Calendar as CalendarIcon,
   ExternalLink,
-  Search,
+  Search
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -224,9 +223,9 @@ export default function Analytics() {
   return (
     <div className="min-h-screen p-8 space-y-8">
       <div className="flex items-center gap-3 mb-8">
-        <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+        {/* <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
           <BarChart3 className="w-6 h-6 text-primary-foreground" />
-        </div>
+        </div> */}
         <div>
           <h1 className="text-4xl font-bold text-foreground">Analytics</h1>
           <p className="text-muted-foreground">Track your content performance</p>

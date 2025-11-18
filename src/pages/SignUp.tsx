@@ -1,5 +1,5 @@
 // src/pages/SignUp.tsx
-import { Lock, Mail, User, UserPlus } from "lucide-react";
+import { Lock, Mail, User } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -75,15 +75,15 @@ export default function SignUp() {
       <Card className="glass w-full max-w-md p-8 shadow-card">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+          {/* <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
             <UserPlus className="w-6 h-6 text-primary-foreground" />
-          </div>
+          </div> */}
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-              Create your TrendScope account
+              Sign up to TrendScope
             </h1>
             <p className="text-sm text-muted-foreground">
-              Set up your profile and start exploring trends.
+              Set up your profile and Unlock Your Next Hit Video!
             </p>
           </div>
         </div>

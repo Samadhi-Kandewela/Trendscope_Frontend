@@ -1,5 +1,5 @@
 // src/pages/Settings.tsx
-import { KeyRound, Settings as SettingsIcon, User } from "lucide-react";
+import { KeyRound, User } from "lucide-react";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -228,12 +228,12 @@ export default function Settings() {
   return (
     <div className="min-h-screen p-8 space-y-8">
       <div className="flex items-center gap-3 mb-8">
-        <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+        {/* <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
           <SettingsIcon className="w-6 h-6 text-primary-foreground" />
-        </div>
+        </div> */}
         <div>
           <h1 className="text-4xl font-bold text-foreground">Settings</h1>
-          <p className="text-muted-foreground">Manage your preferences</p>
+          <p className="text-muted-foreground">Manage your profile</p>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 // src/pages/SignIn.tsx
-import { Lock, LogIn, Mail } from "lucide-react";
+import { Lock, Mail } from "lucide-react";
 import { FormEvent, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -67,15 +67,15 @@ export default function SignIn() {
       <Card className="glass w-full max-w-md p-8 shadow-card">
         {/* Header */}
         <div className="flex items-center gap-3 mb-6">
-          <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
+          {/* <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center">
             <LogIn className="w-6 h-6 text-primary-foreground" />
-          </div>
+          </div> */}
           <div>
             <h1 className="text-2xl md:text-3xl font-bold text-foreground">
               Sign in to TrendScope
             </h1>
             <p className="text-sm text-muted-foreground">
-              Welcome back. Let&apos;s forecast your next viral hit.
+              Welcome Back, Future Viral Star!
             </p>
           </div>
         </div>
@@ -128,12 +128,12 @@ export default function SignIn() {
               />
               <label htmlFor="remember">Remember me</label>
             </div>
-            <button
+            {/* <button
               type="button"
               className="text-primary hover:underline"
             >
               Forgot password?
-            </button>
+            </button> */}
           </div>
 
           {/* Submit */}

@@ -193,7 +193,7 @@ export default function Explorer() {
       <aside className="w-80 border-r border-border glass p-6 sticky top-0 h-screen overflow-y-auto">
         <div className="space-y-6">
           <div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">
+            <h2 className="text-4xl font-bold text-foreground mb-2">
               Explore New Keywords
             </h2>
             <p className="text-sm text-muted-foreground">
@@ -201,6 +201,8 @@ export default function Explorer() {
             </p>
           </div>
 
+          <br />
+          <br />
           <div className="space-y-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -274,7 +276,7 @@ export default function Explorer() {
           <Card className="glass p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-xl font-semibold text-foreground">
-                High-Volume & Low-Competition Keywords
+                Best Keywords to Rank Now
               </h3>
               <Button
                 variant="ghost"

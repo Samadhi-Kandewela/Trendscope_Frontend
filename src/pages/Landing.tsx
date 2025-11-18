@@ -68,7 +68,7 @@ const Landing = () => {
             
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
               Stop guessing what content will perform. Use data-driven insights to forecast viral trends, 
-              discover winning keywords, and dominate your niche.
+              discover winning keywords and dominate your niche.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center pt-4">
