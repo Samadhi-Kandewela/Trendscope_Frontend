@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { Calendar as CalendarIcon, TrendingUp } from "lucide-react";
 import { format } from "date-fns";
+import { Calendar as CalendarIcon, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -10,50 +11,150 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VideoCard } from "@/components/VideoCard";
 import { cn } from "@/lib/utils";
 
-const regions = ["Global", "USA", "UK", "India", "Canada", "Australia"];
+// ───────────────────────────────────────────────────────────
+// Config / helpers
+// ───────────────────────────────────────────────────────────
 
-const genres = ["Gaming", "Vlogs", "Education", "Tech", "Music"];
+// Display regions in the UI (your real list)
+const regions = [
+  "Global",
+  "United States",
+  "United Kingdom",
+  "Singapore",
+  "Canada",
+  "South Africa",
+  "Australia",
+  "India",
+  "Ireland",
+  "New Zealand",
+] as const;
 
-const trendingVideos = {
-  Gaming: [
-    { thumbnail: "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=800&h=450&fit=crop", title: "Epic Battle Royale Gameplay", channel: "GameMaster Pro", views: "2.3M" },
-    { thumbnail: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&h=450&fit=crop", title: "New Game Release Review", channel: "Gaming Hub", views: "1.8M" },
-    { thumbnail: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?w=800&h=450&fit=crop", title: "Pro Tips and Tricks", channel: "Elite Gamers", views: "1.2M" },
-  ],
-  Vlogs: [
-    { thumbnail: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=800&h=450&fit=crop", title: "A Day in My Life", channel: "Daily Vibes", views: "980K" },
-    { thumbnail: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&h=450&fit=crop", title: "Travel Adventure Vlog", channel: "Wanderlust", views: "1.5M" },
-    { thumbnail: "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&h=450&fit=crop", title: "Morning Routine 2025", channel: "LifeStyle Daily", views: "750K" },
-  ],
-  Education: [
-    { thumbnail: "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&h=450&fit=crop", title: "Master Python in 30 Days", channel: "Code Academy", views: "2.1M" },
-    { thumbnail: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?w=800&h=450&fit=crop", title: "Science Explained Simply", channel: "Learn Smart", views: "1.4M" },
-    { thumbnail: "https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?w=800&h=450&fit=crop", title: "Mathematics Made Easy", channel: "Math Masters", views: "890K" },
-  ],
-  Tech: [
-    { thumbnail: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=450&fit=crop", title: "Latest Smartphone Review", channel: "Tech Reviews", views: "3.2M" },
-    { thumbnail: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&h=450&fit=crop", title: "Future of AI Technology", channel: "Tech Vision", views: "2.7M" },
-    { thumbnail: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&h=450&fit=crop", title: "Best Gadgets 2025", channel: "Gadget Zone", views: "1.9M" },
-  ],
-  Music: [
-    { thumbnail: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&h=450&fit=crop", title: "New Album Release", channel: "Music Studio", views: "4.1M" },
-    { thumbnail: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&h=450&fit=crop", title: "Live Concert Performance", channel: "Live Music", views: "3.5M" },
-    { thumbnail: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&h=450&fit=crop", title: "Behind the Scenes", channel: "Studio Sessions", views: "1.6M" },
-  ],
+// dropped -> "Education","Sports"
+const genres = ["Gaming", "Vlogs", "Tech", "Music"] as const;
+
+type RegionOption = (typeof regions)[number];
+type GenreOption = (typeof genres)[number];
+
+// Map UI region label -> backend region param (country code / Global)
+const REGION_TO_CODE: Record<RegionOption, string> = {
+  Global: "Global",
+  "United States": "US",
+  "United Kingdom": "GB",
+  Singapore: "SG",
+  Canada: "CA",
+  "South Africa": "ZA",
+  Australia: "AU",
+  India: "IN",
+  Ireland: "IE",
+  "New Zealand": "NZ",
 };
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:5000";
+
+type ApiTrendingVideo = {
+  videoId: string;
+  title: string;
+  channel: string;
+  thumbnail: string;
+  views: number;
+  url: string;
+};
+
+// Format 1200000 -> "1.2M"
+function formatViews(views: number | null | undefined): string {
+  if (!views || views < 0) return "–";
+
+  if (views >= 1_000_000_000) {
+    return (views / 1_000_000_000).toFixed(1).replace(/\.0$/, "") + "B";
+  }
+  if (views >= 1_000_000) {
+    return (views / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
+  }
+  if (views >= 1_000) {
+    return (views / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
+  }
+  return views.toString();
+}
 
 export default function Dashboard() {
   const navigate = useNavigate();
+
+  // Forecast section (top)
   const [startDate, setStartDate] = useState<Date>();
   const [endDate, setEndDate] = useState<Date>();
   const [region, setRegion] = useState<string>("Global");
-  const [trendRegion, setTrendRegion] = useState<string>("Global");
+
+  // Trending videos section
+  const [trendRegion, setTrendRegion] = useState<RegionOption>("Global");
+  const [activeGenre, setActiveGenre] = useState<GenreOption>("Gaming");
+
+  const [trendingVideos, setTrendingVideos] = useState<ApiTrendingVideo[]>([]);
+  const [loadingTrending, setLoadingTrending] = useState<boolean>(false);
+  const [trendingError, setTrendingError] = useState<string | null>(null);
+
+  // ───────────────────────────────────────────────────────────
+  // Handlers
+  // ───────────────────────────────────────────────────────────
 
   const handleExploreTrends = () => {
     navigate("/analytics", {
       state: { startDate, endDate, region },
     });
   };
+
+  const regionCodeForApi = (r: RegionOption): string => {
+    return REGION_TO_CODE[r] ?? r;
+  };
+
+  // Fetch trending videos whenever region or active genre changes
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function fetchTrending() {
+      try {
+        setLoadingTrending(true);
+        setTrendingError(null);
+
+        const backendRegion = regionCodeForApi(trendRegion);
+
+        const params = new URLSearchParams({
+          genre: activeGenre,
+          region: backendRegion,
+          limit: "8",
+        });
+
+        const res = await fetch(`${API_BASE_URL}/api/dashboard/trending-videos?` + params.toString(), {
+          signal: controller.signal,
+        });
+
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          const msg = body?.error || `Failed to fetch trending videos (status ${res.status})`;
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+        const videos: ApiTrendingVideo[] = data.videos ?? [];
+
+        setTrendingVideos(videos);
+      } catch (err: any) {
+        if (err.name === "AbortError") return;
+        console.error("Error fetching trending videos:", err);
+        setTrendingError(err.message || "Something went wrong while loading trending videos.");
+        setTrendingVideos([]);
+      } finally {
+        setLoadingTrending(false);
+      }
+    }
+
+    fetchTrending();
+
+    return () => controller.abort();
+  }, [trendRegion, activeGenre]);
+
+  // ───────────────────────────────────────────────────────────
+  // JSX
+  // ───────────────────────────────────────────────────────────
 
   return (
     <div className="min-h-screen p-8 space-y-12">
@@ -123,7 +224,7 @@ export default function Dashboard() {
             </Popover>
           </div>
 
-          {/* Region */}
+          {/* Region (for Analytics / Forecast) */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-muted-foreground">Region</label>
             <Select value={region} onValueChange={setRegion}>
@@ -152,10 +253,20 @@ export default function Dashboard() {
 
       {/* Trending Videos Section */}
       <section className="space-y-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-3xl font-bold text-foreground">Current Trending Videos</h2>
-          <div className="w-48">
-            <Select value={trendRegion} onValueChange={setTrendRegion}>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-3xl font-bold text-foreground">Current Trending Videos</h2>
+            <p className="text-sm text-muted-foreground">
+              Live YouTube trends for <span className="font-medium">{trendRegion}</span> ·{" "}
+              <span className="font-medium">{activeGenre}</span>
+            </p>
+          </div>
+
+        <div className="w-64">
+            <Select
+              value={trendRegion}
+              onValueChange={(value) => setTrendRegion(value as RegionOption)}
+            >
               <SelectTrigger className="glass border border-border/40">
                 <SelectValue placeholder="Region" />
               </SelectTrigger>
@@ -170,7 +281,11 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <Tabs defaultValue="Gaming" className="w-full">
+        <Tabs
+          value={activeGenre}
+          onValueChange={(value) => setActiveGenre(value as GenreOption)}
+          className="w-full"
+        >
           <TabsList className="glass border-border mb-6">
             {genres.map((genre) => (
               <TabsTrigger
@@ -185,11 +300,38 @@ export default function Dashboard() {
 
           {genres.map((genre) => (
             <TabsContent key={genre} value={genre}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {trendingVideos[genre as keyof typeof trendingVideos].map((video, index) => (
-                  <VideoCard key={index} {...video} />
-                ))}
-              </div>
+              {loadingTrending && (
+                <div className="py-8 text-center text-muted-foreground text-sm">
+                  Loading trending {genre} videos for {trendRegion}…
+                </div>
+              )}
+
+              {trendingError && !loadingTrending && (
+                <div className="py-8 text-center text-destructive text-sm">
+                  {trendingError}
+                </div>
+              )}
+
+              {!loadingTrending && !trendingError && trendingVideos.length === 0 && (
+                <div className="py-8 text-center text-muted-foreground text-sm">
+                  No trending videos found for {genre} in {trendRegion}.
+                </div>
+              )}
+
+              {!loadingTrending && !trendingError && trendingVideos.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {trendingVideos.map((video, index) => (
+                    <VideoCard
+                      key={`${video.videoId}-${index}`}
+                      thumbnail={video.thumbnail}
+                      title={video.title}
+                      channel={video.channel}
+                      views={formatViews(video.views)}
+                      url={video.url}
+                    />
+                  ))}
+                </div>
+              )}
             </TabsContent>
           ))}
         </Tabs>

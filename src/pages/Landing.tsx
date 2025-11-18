@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { TrendingUp, BarChart3, Search, ArrowRight, Sparkles, Target, Zap } from "lucide-react";
+import trendscopeLogo from "@/img/trendscope-logo.png";
+import { ArrowRight, BarChart3, Search, Sparkles, Target, TrendingUp, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const Landing = () => {
@@ -30,20 +30,37 @@ const Landing = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Top-right auth buttons (Sign In / Sign Up) */}
+      <header className="absolute top-6 left-0 right-0 z-50">
+        <div className="container mx-auto px-4">
+          <div className="flex justify-end items-center gap-3">
+            <Link to="/signin">
+              <Button size="sm" variant="outline" className="h-10 px-4 text-sm">
+                Sign In
+              </Button>
+            </Link>
+
+            <Link to="/signup">
+              <Button size="sm" className="h-10 px-5 text-sm rounded-full bg-gradient-primary text-white shadow-glow">
+                Sign Up
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </header>
       {/* Hero Section */}
       <section className="container mx-auto px-4 pt-24 pb-20">
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-8 animate-fade-in">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-border/40 mb-4">
-              <Sparkles className="h-4 w-4 text-primary" />
-              <span className="text-sm text-muted-foreground">AI-Powered Content Strategy</span>
-            </div>
+            {/* Hero badge removed per request */}
             
-            <h1 className="text-6xl md:text-7xl font-bold leading-tight">
-              <span className="bg-gradient-primary bg-clip-text text-transparent">
-                TrendScope
-              </span>
-            </h1>
+            <div className="mx-auto">
+              <img
+                src={trendscopeLogo}
+                alt="TrendScope"
+                className="mx-auto h-36 md:h-48 object-contain"
+              />
+            </div>
             
             <p className="text-2xl md:text-3xl text-foreground/90 font-medium max-w-3xl mx-auto">
               Predict Trends. Create Smarter. Grow Faster.
@@ -70,36 +87,21 @@ const Landing = () => {
             </div>
           </div>
 
-          {/* Stats Section */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-20 max-w-4xl mx-auto">
-            {stats.map((stat, index) => (
-              <div
-                key={stat.label}
-                className="glass rounded-2xl p-6 border border-border/40 text-center hover:border-primary/50 transition-all duration-300 animate-fade-in"
-                style={{ animationDelay: `${index * 100}ms` }}
-              >
-                <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center mx-auto mb-4">
-                  <stat.icon className="w-6 h-6 text-primary-foreground" />
-                </div>
-                <div className="text-3xl font-bold text-foreground mb-1">{stat.value}</div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
-            ))}
-          </div>
+          {/* Stats section removed per request */}
         </div>
       </section>
 
       {/* Features Section */}
       <section className="container mx-auto px-4 pb-24">
         <div className="max-w-5xl mx-auto space-y-12">
-          <div className="text-center space-y-4">
+          {/* <div className="text-center space-y-4">
             <h2 className="text-3xl md:text-4xl font-bold">Everything You Need to Win</h2>
             <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
               Comprehensive tools designed for modern content creators who want to stay ahead
             </p>
-          </div>
+          </div> */}
 
-          <div className="grid md:grid-cols-3 gap-6">
+          {/* <div className="grid md:grid-cols-3 gap-6">
             {features.map((feature, index) => (
               <div
                 key={feature.title}
@@ -113,10 +115,10 @@ const Landing = () => {
                 <p className="text-muted-foreground leading-relaxed">{feature.description}</p>
               </div>
             ))}
-          </div>
+          </div> */}
 
           {/* CTA Section */}
-          <div className="glass rounded-2xl p-12 border border-border/40 text-center mt-16 shadow-card">
+          {/* <div className="glass rounded-2xl p-12 border border-border/40 text-center mt-16 shadow-card">
             <div className="max-w-2xl mx-auto space-y-6">
               <h2 className="text-3xl md:text-4xl font-bold">Ready to Dominate Your Niche?</h2>
               <p className="text-muted-foreground text-lg">
@@ -129,7 +131,7 @@ const Landing = () => {
                 </Button>
               </Link>
             </div>
-          </div>
+          </div> */}
         </div>
       </section>
     </div>
