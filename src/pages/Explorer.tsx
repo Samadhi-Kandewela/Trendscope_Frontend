@@ -35,7 +35,6 @@ const API_BASE_URL =
 type HighVolumeKeyword = {
   keyword: string;
   volume: string; // "5K", "14.6M", etc.
-  competition: string;
   trend_velocity: string; // "High", "Medium", etc.
 };
 
@@ -73,7 +72,6 @@ const REGION_OPTIONS = [
   { label: "New Zealand", value: "New Zealand" },
 ] as const;
 
-
 type RegionValue = (typeof REGION_OPTIONS)[number]["value"];
 
 // Helper: turn "5K"/"14.6M"/"700" into a numeric value for sorting
@@ -99,7 +97,6 @@ export default function Explorer() {
     data?.high_volume_keywords.map((k) => ({
       keyword: k.keyword,
       volume: k.volume,
-      competition: k.competition,
       velocity: k.trend_velocity,
     })) ?? [];
 
@@ -250,7 +247,7 @@ export default function Explorer() {
                 <SelectTrigger className="w-full glass border border-border/40">
                   <SelectValue />
                 </SelectTrigger>
-                  <SelectContent className="glass border-border">
+                <SelectContent className="glass border-border">
                   {REGION_OPTIONS.map((opt) => (
                     <SelectItem key={opt.value} value={opt.value}>
                       {opt.label}
@@ -313,7 +310,6 @@ export default function Explorer() {
                     <TableRow>
                       <TableHead>Keyword</TableHead>
                       <TableHead>Volume</TableHead>
-                      <TableHead>Competition</TableHead>
                       <TableHead>Trend Velocity</TableHead>
                     </TableRow>
                   </TableHeader>
@@ -324,17 +320,6 @@ export default function Explorer() {
                           {item.keyword}
                         </TableCell>
                         <TableCell>{item.volume}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              item.competition === "Low"
-                                ? "default"
-                                : "secondary"
-                            }
-                          >
-                            {item.competition}
-                          </Badge>
-                        </TableCell>
                         <TableCell>
                           <Badge
                             variant="outline"

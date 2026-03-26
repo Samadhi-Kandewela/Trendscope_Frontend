@@ -1,8 +1,13 @@
 // src/pages/Analytics.tsx
 import {
+  ArrowRight,
   Calendar as CalendarIcon,
   ExternalLink,
-  Search
+  Flame,
+  Lightbulb,
+  Search,
+  Target,
+  TrendingUp,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -22,12 +27,30 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { TitleOptimizer } from "@/components/TitleOptimizer";
+import { useAuth } from "@/hooks/useAuth";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:5000";
 
 // ───────────────────────────────────────────────────────────
 // Types
 // ───────────────────────────────────────────────────────────
+
+type EmergingTrend = {
+  trend: string;
+  signal: string;
+  whyYou: string;
+};
+
+type ContentGap = {
+  topic: string;
+  insight: string;
+};
+
+type RecommendedAngle = {
+  angle: string;
+  why: string;
+};
 
 type TrendStrategyResponse = {
   region: string;
@@ -36,6 +59,10 @@ type TrendStrategyResponse = {
   coreTrend: string;
   coreGenre: string;
   detailedStrategy: string;
+  personalizedIntro?: string;
+  emergingTrends?: EmergingTrend[];
+  contentGaps?: ContentGap[];
+  recommendedAngles?: RecommendedAngle[];
   sentiment: {
     positive: number;
     neutral: number;
@@ -99,6 +126,7 @@ function formatSentimentForPie(sentiment?: TrendStrategyResponse["sentiment"]) {
 export default function Analytics() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { token } = useAuth();
   const { startDate, endDate, region } = location.state || {};
 
   const hasFilters = Boolean(startDate && endDate && region);
@@ -129,9 +157,12 @@ export default function Analytics() {
         setStrategyLoading(true);
         setStrategyError(null);
 
+        const headers: Record<string, string> = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+
         const res = await fetch(`${API_BASE_URL}/api/analytics/trend-strategy`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify({
             region,
             startDate,
@@ -156,7 +187,9 @@ export default function Analytics() {
         setStrategyError(err.message || "Failed to load trend strategy.");
         setStrategy(null);
       } finally {
-        setStrategyLoading(false);
+        if (!controller.signal.aborted) {
+          setStrategyLoading(false);
+        }
       }
     }
 
@@ -175,16 +208,32 @@ export default function Analytics() {
       try {
         setGenreLoading(true);
         setGenreError(null);
+        setGenreForecast(null);
 
         const params = new URLSearchParams({
           region: forecastRegion,
-          days: String(forecastDays),
         });
 
-        const res = await fetch(
+        if (startDate && endDate) {
+          // Ensure YYYY-MM-DD format
+          const startStr = new Date(startDate).toISOString().split("T")[0];
+          const endStr = new Date(endDate).toISOString().split("T")[0];
+          params.append("startDate", startStr);
+          params.append("endDate", endStr);
+        } else {
+          params.append("days", String(forecastDays));
+        }
+
+        // Ensure loading state is visible for at least 1000ms to prevent flickering
+        // while also waiting for the actual data fetch.
+        const minDelay = new Promise((resolve) => setTimeout(resolve, 1000));
+
+        const fetchPromise = fetch(
           `${API_BASE_URL}/api/analytics/genres/near-term?` + params.toString(),
           { signal: controller.signal },
         );
+
+        const [_, res] = await Promise.all([minDelay, fetchPromise]);
 
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
@@ -202,14 +251,16 @@ export default function Analytics() {
         setGenreError(err.message || "Failed to load genre forecast.");
         setGenreForecast(null);
       } finally {
-        setGenreLoading(false);
+        if (!controller.signal.aborted) {
+          setGenreLoading(false);
+        }
       }
     }
 
     fetchGenres();
 
     return () => controller.abort();
-  }, [forecastRegion, forecastDays]);
+  }, [forecastRegion, forecastDays, startDate, endDate]);
 
   const sentimentPieData = useMemo(
     () => formatSentimentForPie(strategy?.sentiment),
@@ -259,6 +310,10 @@ export default function Analytics() {
             </Button>
           </div>
 
+          {/* Title Optimizer button */}
+          <div className="flex items-center gap-2">
+            <TitleOptimizer region={region} />
+          </div>
           {/* Loading / error states */}
           {strategyLoading && (
             <p className="text-sm text-muted-foreground pt-4">
@@ -272,6 +327,18 @@ export default function Analytics() {
 
           {!strategyLoading && !strategyError && strategy && (
             <>
+              {/* Personalization badge */}
+              {(strategy.mlSignals as any)?.creatorProfile && (
+                <div className="flex items-center gap-2 pt-4">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium">
+                    <Target className="w-3.5 h-3.5" />
+                    Personalized for{" "}
+                    {(strategy.mlSignals as any).creatorProfile.primaryGenre}{" "}
+                    {(strategy.mlSignals as any).creatorProfile.contentStyle}
+                  </span>
+                </div>
+              )}
+
               {/* Core trend */}
               <div className="pt-4">
                 <h3 className="text-lg font-semibold text-muted-foreground mb-2">
@@ -282,15 +349,120 @@ export default function Analytics() {
                 </p>
               </div>
 
-              {/* Detailed strategy (Gemini text) */}
-              <div>
-                <h3 className="text-lg font-semibold text-muted-foreground mb-2">
-                  Detailed Strategy
-                </h3>
-                <p className="text-foreground leading-relaxed">
-                  {strategy.detailedStrategy}
-                </p>
-              </div>
+              {/* ── Personalized View ─────────────────────── */}
+              {(strategy.mlSignals as any)?.isPersonalized ? (
+                <div className="space-y-6">
+                  {/* Personalized Intro */}
+                  {strategy.personalizedIntro && (
+                    <div className="glass rounded-xl p-5 border border-primary/20 bg-primary/5">
+                      <p className="text-foreground leading-relaxed">
+                        {strategy.personalizedIntro}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Emerging Trends */}
+                  {strategy.emergingTrends && strategy.emergingTrends.length > 0 && (
+                    <div>
+                      <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                        <TrendingUp className="w-5 h-5 text-primary" />
+                        Emerging Trends
+                      </h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {strategy.emergingTrends.map((t, i) => (
+                          <div
+                            key={i}
+                            className="glass rounded-lg p-4 border border-border/30 space-y-2"
+                          >
+                            <div className="flex items-center gap-2">
+                              <Flame className="w-4 h-4 text-orange-400" />
+                              <span className="font-semibold text-foreground text-sm">
+                                {t.trend}
+                              </span>
+                            </div>
+                            <p className="text-xs text-primary font-medium">
+                              {t.signal}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {t.whyYou}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Content Gaps */}
+                  {strategy.contentGaps && strategy.contentGaps.length > 0 && (
+                    <div>
+                      <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                        <Lightbulb className="w-5 h-5 text-yellow-400" />
+                        Content Gaps
+                      </h3>
+                      <div className="space-y-2">
+                        {strategy.contentGaps.map((g, i) => (
+                          <div
+                            key={i}
+                            className="glass rounded-lg p-4 border border-border/30 flex items-start gap-3"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-yellow-400/10 flex items-center justify-center shrink-0">
+                              <span className="text-sm font-bold text-yellow-400">
+                                {i + 1}
+                              </span>
+                            </div>
+                            <div>
+                              <p className="font-semibold text-foreground text-sm">
+                                {g.topic}
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                {g.insight}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Recommended Angles */}
+                  {strategy.recommendedAngles && strategy.recommendedAngles.length > 0 && (
+                    <div>
+                      <h3 className="text-lg font-semibold text-foreground mb-3 flex items-center gap-2">
+                        <Target className="w-5 h-5 text-primary" />
+                        Recommended Angles
+                      </h3>
+                      <div className="space-y-2">
+                        {strategy.recommendedAngles.map((a, i) => (
+                          <div
+                            key={i}
+                            className="glass rounded-lg p-4 border border-border/30 flex items-start gap-3"
+                          >
+                            <ArrowRight className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                            <div>
+                              <p className="font-semibold text-foreground text-sm">
+                                {a.angle}
+                              </p>
+                              <p className="text-xs text-muted-foreground mt-0.5">
+                                {a.why}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* ── Legacy View (generic text block) ───── */
+                <div>
+                  <h3 className="text-lg font-semibold text-muted-foreground mb-2">
+                    Detailed Strategy
+                  </h3>
+                  <p className="text-foreground leading-relaxed">
+                    {strategy.detailedStrategy}
+                  </p>
+                </div>
+              )}
 
               {/* Sentiment pie chart */}
               <div>
@@ -393,15 +565,19 @@ export default function Analytics() {
             Near Term Genre Trends
           </h2>
           <p className="text-muted-foreground">
-            Next {forecastDays} Days — {forecastRegion}
+            {startDate && endDate
+              ? `${new Date(startDate).toLocaleDateString()} - ${new Date(
+                endDate
+              ).toLocaleDateString()} — ${forecastRegion}`
+              : `Next ${forecastDays} Days — ${forecastRegion}`}
           </p>
         </div>
 
         {/* LOADING STATE: show ONLY this while fetching, no mock chart */}
         {genreLoading && (
-          <div className="h-80 flex items-center justify-center">
+          <div className="h-80 w-full flex items-center justify-center">
             <p className="text-sm text-muted-foreground">
-              Loading genre forecast…
+              Near Term Genre Trends are loading...
             </p>
           </div>
         )}

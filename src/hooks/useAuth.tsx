@@ -1,10 +1,10 @@
 // src/hooks/useAuth.tsx
 import {
-    createContext,
-    ReactNode,
-    useContext,
-    useEffect,
-    useState,
+  createContext,
+  ReactNode,
+  useContext,
+  useEffect,
+  useState,
 } from "react";
 
 export type AuthUser = {
@@ -25,23 +25,22 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-
-  // On first load, pull from localStorage
-  useEffect(() => {
+  const [token, setToken] = useState<string | null>(() => {
     try {
-      const storedToken = localStorage.getItem("ts_token");
-      const storedUser = localStorage.getItem("ts_user");
-
-      if (storedToken && storedUser) {
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
-      }
-    } catch (err) {
-      console.error("Failed to read auth from localStorage:", err);
+      return localStorage.getItem("ts_token");
+    } catch {
+      return null;
     }
-  }, []);
+  });
+
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    try {
+      const stored = localStorage.getItem("ts_user");
+      return stored ? JSON.parse(stored) : null;
+    } catch {
+      return null;
+    }
+  });
 
   const login = (newToken: string, newUser: AuthUser) => {
     setUser(newUser);
@@ -62,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       localStorage.removeItem("ts_token");
       localStorage.removeItem("ts_user");
+      localStorage.removeItem("ts_onboarding_complete");
     } catch (err) {
       console.error("Failed to clear auth from localStorage:", err);
     }

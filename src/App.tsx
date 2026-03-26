@@ -13,13 +13,16 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { useAuth } from "@/hooks/useAuth";
 import Analytics from "./pages/Analytics";
+import Community from "./pages/Community";
 import Dashboard from "./pages/Dashboard";
 import Explorer from "./pages/Explorer";
 import Landing from "./pages/Landing";
 import NotFound from "./pages/NotFound";
+import Onboarding from "./pages/Onboarding";
 import Settings from "./pages/Settings";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import Trends from "./pages/Trends";
 
 const queryClient = new QueryClient();
 
@@ -106,7 +109,9 @@ function AppShell() {
           <main className="flex-1 overflow-y-auto overflow-x-hidden pt-0">
             <Routes>
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/trends" element={<Trends />} />
               <Route path="/analytics" element={<Analytics />} />
+              <Route path="/community" element={<Community />} />
               <Route path="/explorer" element={<Explorer />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="*" element={<NotFound />} />
@@ -131,8 +136,11 @@ function App() {
             <Route path="/signin" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />
 
-            {/* Protected shell (sidebar + dashboard pages) */}
+            {/* Protected routes */}
             <Route element={<ProtectedRoute />}>
+              {/* Onboarding sits outside the shell (no sidebar/header) */}
+              <Route path="/onboarding" element={<Onboarding />} />
+              {/* Main app shell with sidebar */}
               <Route path="/*" element={<AppShell />} />
             </Route>
           </Routes>

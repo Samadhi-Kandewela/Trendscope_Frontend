@@ -61,7 +61,7 @@ export default function SignUp() {
       const data: SignupResponse = await res.json();
       login(data.token, data.user);
 
-      navigate("/dashboard", { replace: true });
+      navigate("/onboarding", { replace: true });
     } catch (err: any) {
       console.error("Sign up failed:", err);
       window.alert(err.message || "Failed to sign up. Please try again.");

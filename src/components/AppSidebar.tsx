@@ -1,7 +1,7 @@
 import { NavLink } from "@/components/NavLink";
 import logoSmall from "@/img/logo-small.png";
 import logo from "@/img/trendscope-logo.png";
-import { BarChart3, Compass, LayoutDashboard, Settings } from "lucide-react";
+import { BarChart3, Compass, LayoutDashboard, MessageSquare, Settings, TrendingUp } from "lucide-react";
 import { useLocation } from "react-router-dom";
 
 import {
@@ -19,6 +19,8 @@ const items = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Analytics", url: "/analytics", icon: BarChart3 },
   { title: "Explorer", url: "/explorer", icon: Compass },
+  { title: "Trend Feed", url: "/community", icon: MessageSquare },
+  { title: "Trends", url: "/trends", icon: TrendingUp },
   { title: "Settings", url: "/settings", icon: Settings },
 ];
 
