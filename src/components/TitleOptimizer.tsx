@@ -10,9 +10,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
-import { optimizeTitle, type TitleSuggestion } from "@/lib/onboarding-api";
+import { getOnboardingProfile, optimizeTitle, type TitleSuggestion } from "@/lib/onboarding-api";
 import { ArrowRight, Lightbulb, Sparkles, Tag } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 interface TitleOptimizerProps {
@@ -25,6 +25,19 @@ export function TitleOptimizer({ region }: TitleOptimizerProps) {
     const [draft, setDraft] = useState("");
     const [loading, setLoading] = useState(false);
     const [suggestions, setSuggestions] = useState<TitleSuggestion[]>([]);
+    const [creatorGenre, setCreatorGenre] = useState<string | undefined>();
+
+    // Fetch creator profile once when dialog opens to get primaryGenre
+    useEffect(() => {
+        if (!open || !token || creatorGenre) return;
+        getOnboardingProfile(token)
+            .then((data) => {
+                if (data.profile?.primaryGenre) {
+                    setCreatorGenre(data.profile.primaryGenre);
+                }
+            })
+            .catch(() => { /* non-critical */ });
+    }, [open, token]);
 
     const handleOptimize = async () => {
         if (!token || !draft.trim()) return;
@@ -32,7 +45,7 @@ export function TitleOptimizer({ region }: TitleOptimizerProps) {
         setLoading(true);
         setSuggestions([]);
         try {
-            const data = await optimizeTitle(token, draft.trim(), region);
+            const data = await optimizeTitle(token, draft.trim(), region, creatorGenre);
             setSuggestions(data.suggestions ?? []);
             if (!data.suggestions?.length) {
                 toast.info("No suggestions generated. Try a different title.");

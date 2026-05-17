@@ -44,6 +44,18 @@ const REGIONS = [
     { label: "Global", value: "Global" },
 ] as const;
 
+// ── Genre values — must match DB exactly for filtering ────────
+const GENRES = [
+    "Lifestyle",
+    "Gaming",
+    "Vlogs",
+    "Sports",
+    "Music",
+    "News",
+    "Education",
+    "Tech",
+] as const;
+
 const STEP_COUNT = 3;
 
 export default function Onboarding() {
@@ -167,7 +179,7 @@ export default function Onboarding() {
                         <SelectValue placeholder="Select your primary genre" />
                     </SelectTrigger>
                     <SelectContent className="glass border-border">
-                        {enums?.genres.map((g) => (
+                        {GENRES.map((g) => (
                             <SelectItem key={g} value={g}>{g}</SelectItem>
                         ))}
                     </SelectContent>

@@ -128,14 +128,18 @@ export async function optimizeTitle(
     token: string,
     draftTitle: string,
     region?: string,
+    genre?: string,
 ): Promise<{ suggestions: TitleSuggestion[] }> {
+    const body: Record<string, string> = { draftTitle, region: region || "US" };
+    if (genre) body.genre = genre;
+
     const res = await fetch(`${API_BASE_URL}/api/analytics/title-optimizer`, {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ draftTitle, region: region || "US" }),
+        body: JSON.stringify(body),
     });
     if (!res.ok) {
         const body = await res.json().catch(() => ({}));
